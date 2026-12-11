@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UTES DB</title>
+<style>
+*{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{box-sizing:border-box;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#edf2ef;z-index:10}
+body{margin:0;min-height:100%;font-family:Arial,sans-serif;background:#edf2ef;color:#26382e}
+header{background:#176b45;color:white;padding:16px 20px}
+header h2{font-size:19px;margin:0}
+header p{margin:4px 0 10px}
+.hrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.user{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.user button{padding:7px 10px;background:white;color:#176b45}
+input,select{padding:9px;border:1px solid #ccc;border-radius:4px;font:inherit}
+nav{display:flex;background:white;padding:8px;gap:5px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+button{border:0;padding:10px;border-radius:5px;cursor:pointer;font-weight:bold;font:inherit;font-weight:bold}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f2b705;outline-offset:1px}
+nav button{background:#e2eee5;flex:1}
+nav button.active{background:#176b45;color:white}
+main{padding:12px}
+.card{background:white;margin:15px 0;border-radius:7px;overflow:hidden;border:1px solid #ccd5cf}
+.card h3{background:#d9eee4;padding:12px;margin:0;color:#176b45}
+.tools{padding:10px;display:flex;gap:6px}
+.add{background:#e4f2e9;color:#176b45}
+.save{background:#176b45;color:white}
+.del{background:#ffe4e4;color:#a00}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:500px}
+th,td{border:1px solid #bbb;padding:4px;text-align:center;vertical-align:middle}
+th{background:#e9f0eb;padding:8px 6px;font-size:13px;line-height:1.25}
+td textarea{display:block;width:100%;min-width:72px;border:0;background:#fffef6;font:inherit;font-size:14px;line-height:1.3;text-align:center;padding:6px 4px;resize:none;overflow:hidden;white-space:normal;overflow-wrap:anywhere;border-radius:3px}
+td textarea:focus-visible{outline:2px solid #176b45;background:#fff}
+td textarea[readonly]{background:transparent;cursor:default}
+td:first-child textarea{font-weight:bold}
+.status{padding:10px;color:#176b45;font-size:12px}
+.summary{background:white;padding:12px;border-radius:6px;margin:12px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.banner{background:#fff6d6;border:1px solid #e6cf75;padding:10px 12px;border-radius:6px;margin:12px 0;font-size:14px}
+.note{background:#eef6f1;border:1px solid #c5ddcf;padding:10px 12px;border-radius:6px;margin:12px 0;font-size:14px}
+footer{text-align:center;padding:20px;color:#66736a}
+#gate{display:none;min-height:100%;align-items:center;justify-content:center;background:#176b45;padding:16px}
+.locked #gate{display:flex}
+.locked header,.locked nav,.locked main,.locked footer{display:none}
+.gbox{background:white;border-radius:8px;padding:24px;width:min(100%,380px);box-shadow:0 10px 40px #0004}
+.gbox h2{font-size:18px;margin:0;color:#176b45}
+.gbox p{margin:4px 0 16px;color:#66736a;font-size:14px}
+.gbox h3{margin:0 0 10px;font-size:16px}
+.gbox label{font-size:13px;display:block;margin-top:8px}
+.gbox input{display:block;width:100%;margin-top:4px}
+.gbox button{width:100%;margin-top:8px}
+dialog{border:0;border-radius:8px;padding:20px;width:min(92vw,420px);box-shadow:0 10px 40px #0005}
+dialog::backdrop{background:#0006}
+dialog h3{margin:0 0 10px;color:#176b45}
+dialog input{display:block;width:100%;margin:6px 0}
+dialog hr{margin:14px 0;border:0;border-top:1px solid #ddd}
+.row{display:flex;gap:6px;margin-top:8px}
+.err{color:#a00;font-size:13px;min-height:18px;margin:4px 0}
+.ulist div{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #eee;font-size:14px}
+.ulist button{padding:5px 8px}
+
+#setup{background:#fff6d6;border:1px solid #e6cf75;padding:10px;border-radius:6px;font-size:13px;margin-bottom:12px}
+.linkbtn{background:none;color:#176b45;text-decoration:underline;padding:6px 0;width:auto!important}
+</style>
+</head>
+<body>
+
+<header>
+<h2>UPPER TIPARAK ELEMENTARY SCHOOL</h2>
+<p>School Information and Statistics Database</p>
+<div class="hrow">
+<div>
+<label for="year">School Year:</label>
+<select id="year" onchange="loadData()">
+<option>2026-2027</option>
+<option>2027-2028</option>
+<option>2028-2029</option>
+<option>2029-2030</option>
+</select>
+</div>
+<div class="user"><label for="who">Your name:</label><input id="who" placeholder="Type your name" autocomplete="name"></div>
+</div>
+</header>
+
+<nav>
+<button class="active" onclick="module('MODULE 1',this)">MODULE 1</button>
+<button onclick="module('MODULE 2',this)">MODULE 2</button>
+<button onclick="module('MODULE 3',this)">MODULE 3</button>
+</nav>
+
+<main>
+<div id="setup" class="note" hidden>Firebase is not set up yet. Open index.html in a text editor and paste your Firebase settings in <b>firebaseConfig</b>.</div>
+<div class="summary"><span id="summary"></span><span id="tip" role="status"></span></div>
+<div id="content"></div>
+</main>
+
+<footer>UTES SCHOOL DATABASE</footer>
+
+<dialog id="dlg"><div id="dbody"></div></dialog>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {initializeFirestore,collection,doc,setDoc,onSnapshot,query,where,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ===== PASTE YOUR FIREBASE SETTINGS HERE (see the setup steps) ===== */
+const firebaseConfig={
+  apiKey:"AIzaSyB2Q1rbf4HE3JTHy91bYTcI7LUfMFPP_AA",
+  authDomain:"utes-school-database.firebaseapp.com",
+  projectId:"utes-school-database",
+  appId:"1:682319310363:web:c27ab49034010c23f892be"
+};
+/* =================================================================== */
+
+const configured=!firebaseConfig.apiKey.startsWith("PASTE");
+let db;
+if(configured){db=initializeFirestore(initializeApp(firebaseConfig),{experimentalAutoDetectLongPolling:true});}
+
+const FIRST_YEAR="2026-2027";
+const sections=[
+{module:"MODULE 1",name:"TEACHER DEPLOYMENT ANALYSIS",k:1,
+headers:["Grade","Section","Adviser","Male","Female","Total"],
+rows:[
+["KINDER","AM/PM","MARILOU P. MAGHANOY",10,10,20],
+["GRADE 1","DAISY","FARAH F. REMOTO",13,11,24],
+["GRADE 2","SAMPAGUITA","MERCEDITA EBCAS",13,13,26],
+["GRADE 3","CARNATION","MARY ANN A. ABANIL",4,6,10],
+["GRADE 3","DAHLIA","NORALYN M. SEMOLAVA",7,4,11],
+["GRADE 4","GUMAMELA","MARILYN M. BANAS",8,7,15],
+["GRADE 4","ROSE","MELVYN M. MAGHANOY",10,3,13],
+["GRADE 5","CAMIA","ANALYN L. LIMBAGA",16,19,35],
+["GRADE 6","GOLDEN BELL","NOVELYN M. CHAVEZ",6,9,15],
+["GRADE 6","KILY","KAREN V. RELAMPAGOS",7,8,15]]},
+
+{module:"MODULE 1",name:"INSTRUCTIONAL ROOM ANALYSIS",k:1,
+headers:["Grade Level","Pupil Ratio","Color Code"],
+rows:["KINDER","GRADE 1","GRADE 2","GRADE 3","GRADE 4","GRADE 5","GRADE 6"].map(x=>[x,"",""])},
+
+{module:"MODULE 1",name:"SCHOOL FURNITURE ANALYSIS",k:1,
+headers:["Grade","Armchair","Table with Chair","Desk"],
+rows:[["KINDER",0,5,0],["GRADE 1",0,0,17],["GRADE 2",0,0,18],["GRADE 3",17,0,12],["GRADE 4",8,6,0],["GRADE 5",0,4,0],["GRADE 6",19,2,0]]},
+
+{module:"MODULE 1",name:"NUMBER OF 4Ps RECIPIENTS",k:1,
+headers:["Grade","Male","Female","Total"],
+rows:[["Kinder",1,1,2],["Grade 1",2,0,2],["Grade 2",2,3,5],["Grade 3",1,3,4],["Grade 4",1,2,3],["Grade 5",3,3,6],["Grade 6",6,6,12]]},
+
+{module:"MODULE 1",name:"NUMBER OF IPs",k:1,
+headers:["Grade","Male","Female","Total"],
+rows:["Kinder","Grade 1","Grade 2","Grade 3","Grade 4","Grade 5","Grade 6"].map(x=>[x,"","",""])},
+
+{module:"MODULE 2",name:"SCHOOL BACKGROUND",k:1,
+headers:["School Information","Details"],
+rows:[
+["School Name","UPPER TIPARAK ELEMENTARY SCHOOL"],["Division","ZAMBOANGA DEL SUR"],
+["District","TAMBULIG DISTRICT"],["Year Established","1965"],["School ID","125448"],
+["School Head","MARIBEL C. LELIS"],["Position","PRINCIPAL III"],["Region","IX"],
+["Address","UPPER TIPARAK, TAMBULIG, ZAMBOANGA DEL SUR"]]},
+
+{module:"MODULE 2",name:"AGE PROFILE OF LEARNERS",k:1,
+headers:["Age","Kinder M","Kinder F","Grade 1 M","Grade 1 F","Grade 2 M","Grade 2 F","Grade 3 M","Grade 3 F","Grade 4 M","Grade 4 F","Grade 5 M","Grade 5 F","Grade 6 M","Grade 6 F"],
+rows:Array.from({length:9},(_,i)=>[i+5,...Array(14).fill("")])},
+
+{module:"MODULE 2",name:"NUMBER OF INSTRUCTIONAL ROOMS",k:1,
+headers:["Room / Facility","Total"],
+rows:[["Kindergarten Classroom",""],["Science Laboratory",""],["EPP / TLE Room",""],["ALS Room",""],["ICT Laboratory",""],["Reading Center",""],["Library",""],["Others",""]]},
+
+{module:"MODULE 2",name:"NUMBER OF TOILET BOWLS",k:1,
+headers:["Facility","Boys","Girls","Unisex"],
+rows:[["Toilet Bowls","","",""],["Accessible Toilet Bowls","","",""]]},
+
+{module:"MODULE 2",name:"LOCALLY FUNDED TEACHERS",k:1,
+headers:["Funding Source","Male","Female"],
+rows:[["Barangay Paid","",""],["LGU Paid","",""],["Province Paid","",""]]},
+
+{module:"MODULE 3",name:"TEACHING AND NON-TEACHING PERSONNEL",k:1,
+headers:["Position","Number of Items"],
+rows:[["Teacher V",2],["Master Teacher I",0],["Teacher III",6],["Teacher II",0],["Teacher I",0],["School Principal II",1],["Teacher IV",2]]},
+
+{module:"MODULE 3",name:"PERFORMANCE INDICATORS",k:1,
+headers:["Indicators","2024-2025","2025-2026","2026-2027"],
+rows:[
+["Participation Rate","","",""],["Retention Rate","100%","100%",""],
+["Cohort Survival Rate","101%","107.69%",""],["Transition Rate","90%","107.69%",""],
+["Promotion Rate","100%","100%",""],["Completion Rate","78%","76.92%",""],
+["Repetition Rate","0%","0%",""],["Dropout Rate","0%","0%",""],["Graduate Rate","100%","100%",""]]},
+
+{module:"MODULE 3",name:"TEACHER'S PROFILE",k:0,
+headers:["Name","Eligibility","Qualification","Position","Civil Status","Grade Taught"],
+rows:[
+["MARILOU P. MAGHANOY","LET","BEED-MATH","TEACHER 5","Married","Kinder"],
+["FARAH F. REMOTO","LET","BEED-MATH","TEACHER 5","Married","Grade 1"],
+["MERCEDITA EBCAS","LET","BEED-MATH","TEACHER 3","Married","Grade 2"],
+["MARY ANN A. ABANIL","LET","BEED-MATH","TEACHER 3","Married","Grade 3"],
+["NORALYN M. SEMOLAVA","LET","BEED-MATH","TEACHER 3","Married","Grade 3"],
+["MARILYN M. BANAS","LET","BEED-MATH","TEACHER 3","Married","Grade 4"],
+["MELVYN M. MAGHANOY","LET","BEED-MATH","TEACHER 5","Married","Grade 4"],
+["ANALYN L. LIMBAGA","LET","BEED-MATH","TEACHER 3","Married","Grade 5"],
+["NOVELYN M. CHAVEZ","LET","BEED-MATH","TEACHER 3","Married","Grade 6"],
+["KAREN V. RELAMPAGOS","LET","BEED-MATH","TEACHER 3","Married","Grade 6"]]},
+
+{module:"MODULE 3",name:"NATIONAL-FUNDED PERSONNEL",k:1,
+headers:["Position","On Leave","Vacant","Detailed In","Detailed Out"],
+rows:[["Teaching Positions","","","",""],["Non-Teaching Positions","","","",""]]}
+];
+
+
+/* ---------- state ---------- */
+let current="MODULE 1", dbDocs={}, unsub=null, ready=false, flushTimer=null, loadErr="", connTimer=null;
+const pending=new Map();   /* edits typed but not yet confirmed saved */
+const me={get name(){return $("who").value.trim()||"Teacher";}};
+function $(id){return document.getElementById(id);}
+const docId=(y,key)=>y+"__"+key.replace(/[^A-Za-z0-9]+/g,"-");
+
+function fresh(s){
+  const y=$("year").value;
+  let headers=s.headers.slice();
+  if(s.name==="PERFORMANCE INDICATORS"){
+    const a=+y.slice(0,4);
+    headers=["Indicators",...[-2,-1,0].map(d=>(a+d)+"-"+(a+d+1))];
+  }
+  const rows=y===FIRST_YEAR
+    ? JSON.parse(JSON.stringify(s.rows))
+    : (s.k===0 ? [Array(headers.length).fill("")]
+               : s.rows.map(r=>r.map((v,i)=>i<s.k?v:"")));
+  return {headers,rows};
+}
+
+function note(msg){const n=$("tip");n.textContent=msg;clearTimeout(note.t);note.t=setTimeout(()=>n.textContent="",6000);}
+function twoStep(b,fn){
+  const label=b.textContent; let t;
+  b.onclick=()=>{
+    if(b.dataset.arm){clearTimeout(t);fn();return;}
+    b.dataset.arm="1"; b.textContent="TAP AGAIN";
+    t=setTimeout(()=>{delete b.dataset.arm;b.textContent=label;},3000);
+  };
+}
+function setStatus(key,text,bad){
+  document.querySelectorAll(".status").forEach(el=>{
+    if(el.dataset.skey===key){el.textContent=text;el.style.color=bad?"#a00":"";}
+  });
+}
+
+/* ---------- shared data (Firestore) ----------
+   Each table is one document. Rows are stored as a map and every cell is
+   saved on its own, so two teachers editing at the same time never overwrite
+   each other (only the very same cell can clash). */
+function subscribe(){
+  if(unsub)unsub();
+  dbDocs={}; ready=false; loadErr="";
+  clearTimeout(connTimer);
+  connTimer=setTimeout(()=>{if(!ready){loadErr="The database is not responding. Check your internet connection, then refresh the page.";render();}},12000);
+  const y=$("year").value;
+  unsub=onSnapshot(query(collection(db,"records"),where("year","==",y)),snap=>{
+    snap.docChanges().forEach(ch=>{
+      const d=ch.doc.data(); if(!d.key)return;
+      if(ch.type==="removed")delete dbDocs[d.key]; else dbDocs[d.key]=d;
+    });
+    ready=true; loadErr=""; render();
+  },err=>{loadErr="Cannot load the shared records ("+(err.code||err.message)+"). Please tell the admin.";render();});
+}
+
+function writeRows(y,key,rows){
+  return setDoc(doc(db,"records",docId(y,key)),
+    {year:y,key,rows,updatedBy:me.name,updatedAt:serverTimestamp()},{merge:true});
+}
+
+function queueEdit(y,key,rid,n,c,val){
+  pending.set(y+"|"+key+"|"+rid+"|"+c,{y,key,rid,n,c,val});
+  setStatus(key,"Saving...");
+  clearTimeout(flushTimer); flushTimer=setTimeout(flush,700);
+}
+
+async function flush(){
+  if(!pending.size)return;
+  const batch=[...pending.entries()], groups={};
+  batch.forEach(([k,e])=>{
+    const g=groups[e.y+"|"+e.key]??={y:e.y,key:e.key,rows:{}};
+    const r=g.rows[e.rid]??={n:e.n,v:{}};
+    r.v[e.c]=e.val;
+  });
+  const fail=(g,msg)=>{
+    Object.values(groups).forEach(x=>setStatus(x.key,msg,true));
+    clearTimeout(flushTimer); flushTimer=setTimeout(flush,5000);
+  };
+  if(!configured){fail(null,"Not saved: Firebase is not set up yet.");return;}
+  for(const g of Object.values(groups)){
+    try{await writeRows(g.y,g.key,g.rows);}
+    catch(err){
+      fail(g,err.code==="permission-denied"
+        ? "Not saved: no permission. Check the Firestore rules."
+        : "Not saved yet ("+(err.code||err.message)+"). Trying again...");
+      return;
+    }
+  }
+  batch.forEach(([k,e])=>{const cur=pending.get(k); if(cur&&cur.val===e.val)pending.delete(k);});
+  Object.values(groups).forEach(g=>setStatus(g.key,"Saved for everyone at "+new Date().toLocaleTimeString()+"."));
+}
+window.addEventListener("pagehide",flush);
+
+/* template rows (t0, t1...) come from the code; added rows (u...) come from the database */
+function buildRows(s,key,y){
+  const base=fresh(s), dr=(dbDocs[key]&&dbDocs[key].rows)||{}, n=base.headers.length;
+  const list=base.rows.map((r,i)=>({id:"t"+i,n:i,cells:r.slice()}));
+  Object.keys(dr).forEach(id=>{
+    if(id[0]!=="t")list.push({id,n:dr[id].n||0,cells:Array(n).fill("")});
+  });
+  list.forEach(x=>{
+    const d=dr[x.id]; if(!d)return;
+    if(d.v)for(const c in d.v)x.cells[c]=d.v[c];
+    if(d.d)x.del=true;
+  });
+  pending.forEach(e=>{
+    if(e.y!==y||e.key!==key)return;
+    const x=list.find(z=>z.id===e.rid); if(x)x.cells[e.c]=e.val;
+  });
+  return {headers:base.headers,rows:list.filter(x=>!x.del).sort((a,b)=>a.n-b.n)};
+}
+
+window.loadData=()=>{if(configured)subscribe();render();};
+window.module=(name,btn)=>{
+  current=name;
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  render();
+};
+
+/* ---------- rendering ---------- */
+function render(){
+  const y=$("year").value, content=$("content");
+  const ae=document.activeElement; let fo=null;
+  if(ae&&ae.tagName==="TEXTAREA"&&ae.dataset.rid)
+    fo={k:ae.dataset.k,r:ae.dataset.rid,c:ae.dataset.c,s:ae.selectionStart,e:ae.selectionEnd};
+  const sl=[...document.querySelectorAll(".wrap")].map(w=>w.scrollLeft);
+  content.innerHTML="";
+  $("summary").textContent="School Year: "+y+" | "+current;
+
+  if(!ready){
+    const n=document.createElement("div"); n.className="note";
+    n.textContent=configured
+      ? (loadErr||"Loading the shared records... You can already type; your entries are saved as soon as the connection is ready.")
+      : "Firebase is not set up yet, so changes cannot be saved. Only the starting data is shown.";
+    content.appendChild(n);
+  }
+  if(y!==FIRST_YEAR){
+    const n=document.createElement("div"); n.className="note";
+    n.textContent="New school year: tables start empty. Every teacher can encode here and all entries stay saved.";
+    content.appendChild(n);
+  }
+
+  sections.filter(s=>s.module===current).forEach(s=>{
+    const key=s.module+"_"+s.name;
+    const data=buildRows(s,key,y);
+
+    const card=document.createElement("div"); card.className="card";
+    const title=document.createElement("h3"); title.textContent=s.name; card.appendChild(title);
+
+    const status=document.createElement("div"); status.className="status"; status.dataset.skey=key;
+    const by=dbDocs[key]&&dbDocs[key].updatedBy;
+    status.textContent="Changes save automatically for everyone."+(by?" Last change by "+by+".":"");
+
+    const tools=document.createElement("div"); tools.className="tools";
+    const add=document.createElement("button"); add.className="add"; add.textContent="+ ADD ROW";
+    add.onclick=async()=>{
+      const id="u"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+      try{await writeRows(y,key,{[id]:{n:Date.now()}});}
+      catch(err){setStatus(key,"Row not added: "+(err.code||err.message),true);}
+    };
+    tools.append(add); card.appendChild(tools);
+
+    const hd=data.headers, mi=hd.indexOf("Male"), fi=hd.indexOf("Female"), ti=hd.indexOf("Total");
+    const wrap=document.createElement("div"); wrap.className="wrap";
+    const table=document.createElement("table");
+    const head=document.createElement("tr");
+    hd.forEach(h=>{const th=document.createElement("th");th.textContent=h;head.appendChild(th);});
+    const ath=document.createElement("th"); ath.textContent="ACTION"; head.appendChild(ath);
+    const thead=document.createElement("thead"); thead.appendChild(head); table.appendChild(thead);
+
+    const tbody=document.createElement("tbody");
+    data.rows.forEach(row=>{
+      const tr=document.createElement("tr"), ins=[];
+      hd.forEach((h,c)=>{
+        const td=document.createElement("td"), input=document.createElement("textarea");
+        input.rows=1; input.value=row.cells[c]??""; input.setAttribute("aria-label",h);
+        input.dataset.k=key; input.dataset.rid=row.id; input.dataset.c=c;
+        input.onkeydown=e=>{if(e.key==="Enter")e.preventDefault();};
+        input.oninput=()=>{
+          fit(input);
+          queueEdit(y,key,row.id,row.n,c,input.value);
+          if(mi>-1&&fi>-1&&ti>-1&&(c===mi||c===fi)){
+            const m=ins[mi].value, f=ins[fi].value;
+            const t=(m===""&&f==="")?"":String((+m||0)+(+f||0));
+            ins[ti].value=t;
+            queueEdit(y,key,row.id,row.n,ti,t);
+          }
+        };
+        ins.push(input); td.appendChild(input); tr.appendChild(td);
+      });
+      const td=document.createElement("td"), del=document.createElement("button");
+      del.className="del"; del.textContent="DELETE";
+      twoStep(del,async()=>{
+        [...pending.keys()].forEach(k=>{if(k.startsWith(y+"|"+key+"|"+row.id+"|"))pending.delete(k);});
+        try{await writeRows(y,key,{[row.id]:{n:row.n,d:true}});}
+        catch(err){setStatus(key,"Row not deleted: "+(err.code||err.message),true);}
+      });
+      td.appendChild(del); tr.appendChild(td);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody); wrap.appendChild(table); card.appendChild(wrap);
+    card.appendChild(status); content.appendChild(card);
+  });
+
+  fitAll();
+  document.querySelectorAll(".wrap").forEach((w,i)=>{if(sl[i])w.scrollLeft=sl[i];});
+  if(fo){
+    const t=[...document.querySelectorAll("td textarea")].find(x=>x.dataset.k===fo.k&&x.dataset.rid===fo.r&&x.dataset.c===fo.c);
+    if(t){t.focus();try{t.setSelectionRange(fo.s,fo.e);}catch(e){}}
+  }
+}
+
+function fit(el){el.style.height="auto";el.style.height=el.scrollHeight+"px";}
+function fitAll(){document.querySelectorAll("td textarea").forEach(fit);}
+window.addEventListener("resize",fitAll);
+
+/* ---------- start ---------- */
+$("who").value=localStorage.getItem("UTES_WHO")||"";
+$("who").oninput=()=>localStorage.setItem("UTES_WHO",$("who").value);
+if(!configured)$("setup").hidden=false;
+else subscribe();
+render();
+</script>
+
+</body>
+</html>
